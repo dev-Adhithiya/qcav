@@ -1,0 +1,203 @@
+{
+  "fashion_seeds": [
+    {
+      "seed": 42,
+      "val": 0.98,
+      "test": 0.976
+    },
+    {
+      "seed": 43,
+      "val": 0.9808333333333333,
+      "test": 0.9733333333333334
+    },
+    {
+      "seed": 44,
+      "val": 0.9833333333333333,
+      "test": 0.9766666666666667
+    }
+  ],
+  "fashion_test_mean": 0.9753333333333334,
+  "fashion_test_std": 0.0014401645996461698,
+  "cnn_test": 0.9906666666666667,
+  "qcav_seed42": {
+    "separability": {
+      "is_top": 0.9733333333333334,
+      "is_trouser": 0.9672131147540983,
+      "is_footwear": 0.9933333333333333,
+      "has_long_sleeve": 0.78,
+      "is_sandal": 0.8650793650793651,
+      "is_ankle_boot": 0.9083333333333333,
+      "is_shirt_like": 0.84
+    },
+    "qtcav": {
+      "is_top": {
+        "tops": 1.0,
+        "trousers": 0.24358974358974358,
+        "footwear": 0.0
+      },
+      "is_trouser": {
+        "tops": 0.0,
+        "trousers": 1.0,
+        "footwear": 0.004149377593360996
+      },
+      "is_footwear": {
+        "tops": 0.0,
+        "trousers": 0.4551282051282051,
+        "footwear": 1.0
+      },
+      "has_long_sleeve": {
+        "tops": 1.0,
+        "trousers": 0.40384615384615385,
+        "footwear": 0.0
+      },
+      "is_sandal": {
+        "tops": 0.0,
+        "trousers": 0.36538461538461536,
+        "footwear": 1.0
+      },
+      "is_ankle_boot": {
+        "tops": 0.0,
+        "trousers": 0.8974358974358975,
+        "footwear": 1.0
+      },
+      "is_shirt_like": {
+        "tops": 1.0,
+        "trousers": 0.2948717948717949,
+        "footwear": 0.0
+      }
+    }
+  },
+  "multi_sep": {
+    "is_top": {
+      "mean": 0.9822222222222222,
+      "std": 0.008314794192830946
+    },
+    "is_trouser": {
+      "mean": 0.9565337830942111,
+      "std": 0.016024272278485276
+    },
+    "is_footwear": {
+      "mean": 0.9822222222222222,
+      "std": 0.011331154474650619
+    },
+    "has_long_sleeve": {
+      "mean": 0.7888888888888889,
+      "std": 0.038618104882183896
+    },
+    "is_sandal": {
+      "mean": 0.8781173972535372,
+      "std": 0.014475848627115385
+    },
+    "is_ankle_boot": {
+      "mean": 0.9041810443984358,
+      "std": 0.0303734682313124
+    },
+    "is_shirt_like": {
+      "mean": 0.8088888888888889,
+      "std": 0.024545246704860555
+    }
+  },
+  "noise": [
+    {
+      "p": 0.0,
+      "acc": 0.976,
+      "sep_footwear": 0.9933333333333333,
+      "sep_sleeve": 0.78,
+      "qtcav_footwear": 1.0,
+      "qtcav_top": 1.0
+    },
+    {
+      "p": 0.05,
+      "acc": 0.9773333333333334,
+      "sep_footwear": 0.9933333333333333,
+      "sep_sleeve": 0.78,
+      "qtcav_footwear": 1.0,
+      "qtcav_top": 1.0
+    },
+    {
+      "p": 0.1,
+      "acc": 0.9786666666666667,
+      "sep_footwear": 0.9933333333333333,
+      "sep_sleeve": 0.78,
+      "qtcav_footwear": 1.0,
+      "qtcav_top": 1.0
+    },
+    {
+      "p": 0.2,
+      "acc": 0.972,
+      "sep_footwear": 0.9933333333333333,
+      "sep_sleeve": 0.78,
+      "qtcav_footwear": 1.0,
+      "qtcav_top": 1.0
+    }
+  ],
+  "shot": [
+    {
+      "std": 0.0,
+      "acc": 0.976,
+      "sep_footwear": 0.9933333333333333,
+      "qtcav_footwear": 1.0
+    },
+    {
+      "std": 0.05,
+      "acc": 0.944,
+      "sep_footwear": 0.9933333333333333,
+      "qtcav_footwear": 1.0
+    },
+    {
+      "std": 0.1,
+      "acc": 0.8433333333333334,
+      "sep_footwear": 0.9333333333333333,
+      "qtcav_footwear": 1.0
+    }
+  ],
+  "cnn_sep": {
+    "is_top": 0.9933333333333333,
+    "is_trouser": 0.9754098360655737,
+    "is_footwear": 1.0,
+    "has_long_sleeve": 0.8466666666666667,
+    "is_sandal": 0.8333333333333334,
+    "is_ankle_boot": 0.9333333333333333,
+    "is_shirt_like": 0.8533333333333334
+  },
+  "cnn_tcav": {
+    "is_top": {
+      "tops": 1.0,
+      "trousers": 0.0,
+      "footwear": 0.0
+    },
+    "is_trouser": {
+      "tops": 0.0,
+      "trousers": 1.0,
+      "footwear": 1.0
+    },
+    "is_footwear": {
+      "tops": 0.0,
+      "trousers": 1.0,
+      "footwear": 1.0
+    },
+    "has_long_sleeve": {
+      "tops": 1.0,
+      "trousers": 0.0,
+      "footwear": 1.0
+    },
+    "is_sandal": {
+      "tops": 1.0,
+      "trousers": 1.0,
+      "footwear": 1.0
+    },
+    "is_ankle_boot": {
+      "tops": 0.0,
+      "trousers": 1.0,
+      "footwear": 1.0
+    },
+    "is_shirt_like": {
+      "tops": 1.0,
+      "trousers": 1.0,
+      "footwear": 0.0
+    }
+  },
+  "n_train": 6000,
+  "n_test": 1500,
+  "n_probe": 1200
+}

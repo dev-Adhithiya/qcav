@@ -1,0 +1,893 @@
+{
+  "hardware": {
+    "device": "cuda",
+    "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+    "torch": "2.6.0+cu124",
+    "cuda": "12.4"
+  },
+  "setup": {
+    "n_qubits": 8,
+    "n_layers": 4,
+    "encoding": "dense angle encoding of 4x4 pooled 16x16 images",
+    "ansatz": "hardware-efficient Rot-CNOT ring",
+    "n_train": 2400,
+    "n_val": 600,
+    "n_test": 600,
+    "n_probe": 800,
+    "qnn_params": 483,
+    "cnn_params": 9571,
+    "seed": 42
+  },
+  "accuracy": {
+    "qnn_val": 0.8983333333333333,
+    "qnn_test": 0.9083333333333333,
+    "qnn_test_after_qcav": 0.9083333333333333,
+    "cnn_val": 1.0,
+    "cnn_test": 1.0,
+    "qnn_train_seconds": 159.89494848251343,
+    "cnn_train_seconds": 5.011035680770874
+  },
+  "qcav_z": {
+    "separability": {
+      "filled": 0.975,
+      "large": 0.85,
+      "has_corners": 0.725,
+      "is_round": 0.6916666666666667,
+      "outline": 0.9833333333333333
+    },
+    "qtcav": {
+      "filled": {
+        "circle": {
+          "score": 0.3656716417910448,
+          "mean_sensitivity": 0.07699112594127655
+        },
+        "square": {
+          "score": 0.16974169741697417,
+          "mean_sensitivity": -7.223223686218262
+        },
+        "triangle": {
+          "score": 0.6819923371647509,
+          "mean_sensitivity": 1.0161305665969849
+        }
+      },
+      "large": {
+        "circle": {
+          "score": 0.09701492537313433,
+          "mean_sensitivity": -6.825805187225342
+        },
+        "square": {
+          "score": 0.014760147601476014,
+          "mean_sensitivity": -14.831437110900879
+        },
+        "triangle": {
+          "score": 0.9616858237547893,
+          "mean_sensitivity": 24.341846466064453
+        }
+      },
+      "has_corners": {
+        "circle": {
+          "score": 0.0,
+          "mean_sensitivity": -16.72210121154785
+        },
+        "square": {
+          "score": 0.15498154981549817,
+          "mean_sensitivity": -4.213662147521973
+        },
+        "triangle": {
+          "score": 1.0,
+          "mean_sensitivity": 21.483932495117188
+        }
+      },
+      "is_round": {
+        "circle": {
+          "score": 1.0,
+          "mean_sensitivity": 18.201580047607422
+        },
+        "square": {
+          "score": 0.8929889298892989,
+          "mean_sensitivity": 5.403690814971924
+        },
+        "triangle": {
+          "score": 0.0,
+          "mean_sensitivity": -23.842201232910156
+        }
+      },
+      "outline": {
+        "circle": {
+          "score": 0.6791044776119403,
+          "mean_sensitivity": 0.14922842383384705
+        },
+        "square": {
+          "score": 0.985239852398524,
+          "mean_sensitivity": 11.958585739135742
+        },
+        "triangle": {
+          "score": 0.24904214559386972,
+          "mean_sensitivity": -3.8810338973999023
+        }
+      }
+    },
+    "random_qtcav": {
+      "circle": {
+        "mean": 0.4741915422885572,
+        "std": 0.39461331960145624,
+        "scores": [
+          0.0037313432835820895,
+          0.6865671641791045,
+          0.376865671641791,
+          0.6828358208955224,
+          0.996268656716418,
+          0.0,
+          0.9589552238805971,
+          0.0,
+          0.19029850746268656,
+          1.0,
+          0.06343283582089553,
+          0.7313432835820896
+        ]
+      },
+      "square": {
+        "mean": 0.6374538745387454,
+        "std": 0.3627643634858012,
+        "scores": [
+          0.0036900369003690036,
+          0.933579335793358,
+          0.9114391143911439,
+          0.955719557195572,
+          0.996309963099631,
+          0.28413284132841327,
+          0.42435424354243545,
+          0.4833948339483395,
+          0.992619926199262,
+          0.8450184501845018,
+          0.8081180811808119,
+          0.01107011070110701
+        ]
+      },
+      "triangle": {
+        "mean": 0.44061302681992337,
+        "std": 0.4506844941454765,
+        "scores": [
+          0.9961685823754789,
+          0.02681992337164751,
+          0.14559386973180077,
+          0.1417624521072797,
+          0.0,
+          1.0,
+          0.011494252873563218,
+          1.0,
+          0.11494252873563218,
+          0.0,
+          0.9846743295019157,
+          0.8659003831417624
+        ]
+      }
+    },
+    "tcav_ttest": {
+      "filled": {
+        "circle": {
+          "p_vs_random": 0.3812800249109882,
+          "significant": false
+        },
+        "square": {
+          "p_vs_random": 0.0013071808654548454,
+          "significant": true
+        },
+        "triangle": {
+          "p_vs_random": 0.10330953854017616,
+          "significant": false
+        }
+      },
+      "large": {
+        "circle": {
+          "p_vs_random": 0.00891744418434676,
+          "significant": true
+        },
+        "square": {
+          "p_vs_random": 0.0001396150019034936,
+          "significant": true
+        },
+        "triangle": {
+          "p_vs_random": 0.0027721853041660764,
+          "significant": true
+        }
+      },
+      "has_corners": {
+        "circle": {
+          "p_vs_random": 0.002138730051405277,
+          "significant": true
+        },
+        "square": {
+          "p_vs_random": 0.0010438489522931296,
+          "significant": true
+        },
+        "triangle": {
+          "p_vs_random": 0.001710601123782391,
+          "significant": true
+        }
+      },
+      "is_round": {
+        "circle": {
+          "p_vs_random": 0.0010297310949560975,
+          "significant": true
+        },
+        "square": {
+          "p_vs_random": 0.03943111170762963,
+          "significant": true
+        },
+        "triangle": {
+          "p_vs_random": 0.00783893113000957,
+          "significant": true
+        }
+      },
+      "outline": {
+        "circle": {
+          "p_vs_random": 0.11298631720844898,
+          "significant": false
+        },
+        "square": {
+          "p_vs_random": 0.008766116160855571,
+          "significant": true
+        },
+        "triangle": {
+          "p_vs_random": 0.18624482008639107,
+          "significant": false
+        }
+      }
+    }
+  },
+  "separability_xyz": {
+    "filled": 0.975,
+    "large": 0.925,
+    "has_corners": 0.8666666666666667,
+    "is_round": 0.8333333333333334,
+    "outline": 0.9833333333333333
+  },
+  "causal": {
+    "filled": {
+      "mean_cosine": 0.7173434495925903,
+      "mean_disp_norm": 0.17032623291015625,
+      "final_mse": 0.003710671328008175,
+      "causal_rate": {
+        "circle": 0.4666666666666667,
+        "square": 0.8571428571428571,
+        "triangle": 0.39473684210526316
+      },
+      "random_direction_cosine": 0.708950400352478,
+      "random_causal_rate": {
+        "circle": 0.7333333333333333,
+        "square": 0.7142857142857143,
+        "triangle": 0.6578947368421053
+      }
+    },
+    "large": {
+      "mean_cosine": 0.7877898216247559,
+      "mean_disp_norm": 0.18979623913764954,
+      "final_mse": 0.0028041540645062923,
+      "causal_rate": {
+        "circle": 0.8666666666666667,
+        "square": 0.9285714285714286,
+        "triangle": 0.7368421052631579
+      },
+      "random_direction_cosine": 0.8631560206413269,
+      "random_causal_rate": {
+        "circle": 0.8666666666666667,
+        "square": 0.5357142857142857,
+        "triangle": 0.2894736842105263
+      }
+    },
+    "has_corners": {
+      "mean_cosine": 0.7854554057121277,
+      "mean_disp_norm": 0.16043512523174286,
+      "final_mse": 0.003032120643183589,
+      "causal_rate": {
+        "circle": 1.0,
+        "square": 0.8928571428571429,
+        "triangle": 1.0
+      },
+      "random_direction_cosine": 0.7241301536560059,
+      "random_causal_rate": {
+        "circle": 0.7333333333333333,
+        "square": 0.2857142857142857,
+        "triangle": 0.9736842105263158
+      }
+    },
+    "is_round": {
+      "mean_cosine": 0.7429131269454956,
+      "mean_disp_norm": 0.18947121500968933,
+      "final_mse": 0.0033635213039815426,
+      "causal_rate": {
+        "circle": 0.9666666666666667,
+        "square": 0.7857142857142857,
+        "triangle": 1.0
+      },
+      "random_direction_cosine": 0.7715548872947693,
+      "random_causal_rate": {
+        "circle": 0.8666666666666667,
+        "square": 0.8571428571428571,
+        "triangle": 0.868421052631579
+      }
+    },
+    "outline": {
+      "mean_cosine": 0.8400158882141113,
+      "mean_disp_norm": 0.1938314437866211,
+      "final_mse": 0.0023219173308461905,
+      "causal_rate": {
+        "circle": 0.5333333333333333,
+        "square": 0.8214285714285714,
+        "triangle": 0.7105263157894737
+      },
+      "random_direction_cosine": 0.6925802230834961,
+      "random_causal_rate": {
+        "circle": 0.6666666666666666,
+        "square": 0.75,
+        "triangle": 0.631578947368421
+      }
+    }
+  },
+  "classical_tcav": {
+    "separability": {
+      "filled": 0.9416666666666667,
+      "large": 1.0,
+      "has_corners": 1.0,
+      "is_round": 0.9916666666666667,
+      "outline": 0.975
+    },
+    "qtcav": {
+      "filled": {
+        "circle": {
+          "score": 0.0,
+          "mean_sensitivity": -0.10873151570558548
+        },
+        "square": {
+          "score": 0.0,
+          "mean_sensitivity": -0.0863267257809639
+        },
+        "triangle": {
+          "score": 0.0,
+          "mean_sensitivity": -0.13077852129936218
+        }
+      },
+      "large": {
+        "circle": {
+          "score": 1.0,
+          "mean_sensitivity": 0.022489728406071663
+        },
+        "square": {
+          "score": 0.0,
+          "mean_sensitivity": -0.12634742259979248
+        },
+        "triangle": {
+          "score": 1.0,
+          "mean_sensitivity": 0.13135926425457
+        }
+      },
+      "has_corners": {
+        "circle": {
+          "score": 0.0,
+          "mean_sensitivity": -0.6234139800071716
+        },
+        "square": {
+          "score": 1.0,
+          "mean_sensitivity": 0.4115598201751709
+        },
+        "triangle": {
+          "score": 1.0,
+          "mean_sensitivity": 0.22337016463279724
+        }
+      },
+      "is_round": {
+        "circle": {
+          "score": 1.0,
+          "mean_sensitivity": 0.6327267289161682
+        },
+        "square": {
+          "score": 0.0,
+          "mean_sensitivity": -0.38491007685661316
+        },
+        "triangle": {
+          "score": 0.0,
+          "mean_sensitivity": -0.24048979580402374
+        }
+      },
+      "outline": {
+        "circle": {
+          "score": 1.0,
+          "mean_sensitivity": 0.10980729013681412
+        },
+        "square": {
+          "score": 1.0,
+          "mean_sensitivity": 0.10427422821521759
+        },
+        "triangle": {
+          "score": 1.0,
+          "mean_sensitivity": 0.14306417107582092
+        }
+      }
+    },
+    "random_qtcav": {
+      "circle": {
+        "mean": 0.5,
+        "std": 0.5,
+        "scores": [
+          0.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      },
+      "square": {
+        "mean": 0.5833333333333334,
+        "std": 0.4930066485916347,
+        "scores": [
+          0.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0,
+          0.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0,
+          1.0
+        ]
+      },
+      "triangle": {
+        "mean": 0.3333333333333333,
+        "std": 0.4714045207910317,
+        "scores": [
+          1.0,
+          1.0,
+          1.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      }
+    },
+    "tcav_ttest": {
+      "filled": {
+        "circle": {
+          "p_vs_random": 0.0068723033089211115,
+          "significant": true
+        },
+        "square": {
+          "p_vs_random": 0.00237528820273529,
+          "significant": true
+        },
+        "triangle": {
+          "p_vs_random": 0.03881409182311233,
+          "significant": true
+        }
+      },
+      "large": {
+        "circle": {
+          "p_vs_random": 0.0068723033089211115,
+          "significant": true
+        },
+        "square": {
+          "p_vs_random": 0.00237528820273529,
+          "significant": true
+        },
+        "triangle": {
+          "p_vs_random": 0.0006603135246711985,
+          "significant": true
+        }
+      },
+      "has_corners": {
+        "circle": {
+          "p_vs_random": 0.0068723033089211115,
+          "significant": true
+        },
+        "square": {
+          "p_vs_random": 0.01718048734301321,
+          "significant": true
+        },
+        "triangle": {
+          "p_vs_random": 0.0006603135246711985,
+          "significant": true
+        }
+      },
+      "is_round": {
+        "circle": {
+          "p_vs_random": 0.0068723033089211115,
+          "significant": true
+        },
+        "square": {
+          "p_vs_random": 0.00237528820273529,
+          "significant": true
+        },
+        "triangle": {
+          "p_vs_random": 0.03881409182311233,
+          "significant": true
+        }
+      },
+      "outline": {
+        "circle": {
+          "p_vs_random": 0.0068723033089211115,
+          "significant": true
+        },
+        "square": {
+          "p_vs_random": 0.01718048734301321,
+          "significant": true
+        },
+        "triangle": {
+          "p_vs_random": 0.0006603135246711985,
+          "significant": true
+        }
+      }
+    }
+  },
+  "qubit_mass": {
+    "filled": [
+      0.021471252664923668,
+      0.5204235315322876,
+      0.1953459084033966,
+      0.05283097177743912,
+      0.01767559163272381,
+      0.784633457660675,
+      0.030088307335972786,
+      0.2662326693534851
+    ],
+    "large": [
+      0.16742078959941864,
+      0.1141243577003479,
+      0.7986811399459839,
+      0.5441941022872925,
+      0.13578955829143524,
+      0.00716797960922122,
+      0.07641196250915527,
+      0.02404390089213848
+    ],
+    "has_corners": [
+      0.2721613347530365,
+      0.07719507068395615,
+      0.5599929094314575,
+      0.38752982020378113,
+      0.26346197724342346,
+      0.4955979883670807,
+      0.07611744850873947,
+      0.36793237924575806
+    ],
+    "is_round": [
+      0.20336052775382996,
+      0.13803397119045258,
+      0.509905219078064,
+      0.3447452485561371,
+      0.3869627118110657,
+      0.5216265916824341,
+      0.0337754562497139,
+      0.3711647093296051
+    ],
+    "outline": [
+      0.005322194658219814,
+      0.6400715708732605,
+      0.08658817410469055,
+      0.08999981731176376,
+      0.003723916830495,
+      0.7354633808135986,
+      0.002667148131877184,
+      0.18372586369514465
+    ]
+  },
+  "q_history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.9994734541575114,
+      "val_acc": 0.5833333333333334
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.7893965156873067,
+      "val_acc": 0.6766666666666666
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.653759814898173,
+      "val_acc": 0.7383333333333333
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.5635926620165507,
+      "val_acc": 0.7566666666666667
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.5103813437620799,
+      "val_acc": 0.7683333333333333
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.4883908176422119,
+      "val_acc": 0.825
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.4338813602924347,
+      "val_acc": 0.84
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.4140425435702006,
+      "val_acc": 0.83
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.405562611023585,
+      "val_acc": 0.8533333333333334
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.416675165494283,
+      "val_acc": 0.7766666666666666
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.4014857292175293,
+      "val_acc": 0.8033333333333333
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.38373417655626935,
+      "val_acc": 0.8016666666666666
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.37628307382265724,
+      "val_acc": 0.8366666666666667
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.3646719102064768,
+      "val_acc": 0.8383333333333334
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.3431475452582041,
+      "val_acc": 0.8816666666666667
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.3099156318108241,
+      "val_acc": 0.865
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.3169133257865906,
+      "val_acc": 0.83
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.32343422691027324,
+      "val_acc": 0.8333333333333334
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.31374365409215293,
+      "val_acc": 0.84
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.32863462607065835,
+      "val_acc": 0.8583333333333333
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.30619991501172383,
+      "val_acc": 0.8683333333333333
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.32322256604830424,
+      "val_acc": 0.875
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.2839483211437861,
+      "val_acc": 0.88
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.27464751183986663,
+      "val_acc": 0.8683333333333333
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.2776576777299245,
+      "val_acc": 0.8883333333333333
+    },
+    {
+      "epoch": 26,
+      "train_loss": 0.2860106639067332,
+      "val_acc": 0.8816666666666667
+    },
+    {
+      "epoch": 27,
+      "train_loss": 0.2733364299933116,
+      "val_acc": 0.8833333333333333
+    },
+    {
+      "epoch": 28,
+      "train_loss": 0.2606608647108078,
+      "val_acc": 0.8933333333333333
+    },
+    {
+      "epoch": 29,
+      "train_loss": 0.24275225579738616,
+      "val_acc": 0.8983333333333333
+    },
+    {
+      "epoch": 30,
+      "train_loss": 0.26418208380540215,
+      "val_acc": 0.8783333333333333
+    },
+    {
+      "epoch": 31,
+      "train_loss": 0.2550975380341212,
+      "val_acc": 0.8716666666666667
+    },
+    {
+      "epoch": 32,
+      "train_loss": 0.27149102071921033,
+      "val_acc": 0.875
+    },
+    {
+      "epoch": 33,
+      "train_loss": 0.2646407969792684,
+      "val_acc": 0.8983333333333333
+    },
+    {
+      "epoch": 34,
+      "train_loss": 0.26268955767154695,
+      "val_acc": 0.8833333333333333
+    },
+    {
+      "epoch": 35,
+      "train_loss": 0.2583439576625824,
+      "val_acc": 0.8733333333333333
+    }
+  ],
+  "c_history": [
+    {
+      "epoch": 1,
+      "train_loss": 1.0733710749944052,
+      "val_acc": 0.5083333333333333
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.9156209023793539,
+      "val_acc": 0.7066666666666667
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.6546908911069235,
+      "val_acc": 0.7483333333333333
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.43903951327006024,
+      "val_acc": 0.9066666666666666
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.29292644023895265,
+      "val_acc": 0.94
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.19579498370488485,
+      "val_acc": 0.9633333333333334
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.1316349298755328,
+      "val_acc": 0.9883333333333333
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.086345088382562,
+      "val_acc": 0.9966666666666667
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.06110072965423266,
+      "val_acc": 0.9983333333333333
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.0450716973344485,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.03094932739933332,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.02425964949031671,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.019272316743930182,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 14,
+      "train_loss": 0.015640327682097752,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 15,
+      "train_loss": 0.015208816975355149,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 16,
+      "train_loss": 0.0125496689726909,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 17,
+      "train_loss": 0.009776050920287768,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 18,
+      "train_loss": 0.008929099217057227,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 19,
+      "train_loss": 0.00910789143294096,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 20,
+      "train_loss": 0.0070391046876708665,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 21,
+      "train_loss": 0.0065998193187018234,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 22,
+      "train_loss": 0.0054783491076280675,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 23,
+      "train_loss": 0.0048411443208654726,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 24,
+      "train_loss": 0.004412310592209299,
+      "val_acc": 1.0
+    },
+    {
+      "epoch": 25,
+      "train_loss": 0.00402230029925704,
+      "val_acc": 1.0
+    }
+  ]
+}

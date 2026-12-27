@@ -1,0 +1,488 @@
+\documentclass[journal]{IEEEtran}
+
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../figures/}}
+
+\begin{document}
+
+\title{QCAV: Quantum Concept Activation Vectors for Post-Hoc, Depth-Resolved Interpretability of Quantum Neural Networks}
+
+\author{}
+
+\markboth{IEEE Transactions,~Vol.~XX, No.~X, December~2026}%
+{QCAV}
+
+\maketitle
+
+\begin{abstract}
+Parameterized quantum circuits classify inputs as black boxes. Classical networks can already be asked which human concepts their internal directions encode; quantum models are still explained mainly by local surrogates, gate attributions, or visual debugging tools. Concept-driven quantum architectures build concepts into the model at training time, but they do not audit a circuit that has already been trained. We introduce Quantum Concept Activation Vectors (QCAV), a post-hoc method that learns linear concept directions in the Pauli measurement space of a frozen parameterized quantum circuit, scores class sensitivity by directional derivatives, and tests those directions by encoding-level intervention. The method is depth-resolved: the same probe is applied after encoding and after every variational layer. On a controlled shapes task, an 8-qubit classifier reaches $89.0\%\pm 1.4\%$ test accuracy over three seeds. Class-defining concepts are recovered with QTCAV scores of $1.00$ on the matching class in every seed. The central empirical finding is a readability--causality gap: \texttt{filled} is linearly readable at probe accuracy $0.975$, yet its causal effect size does not exceed a random-direction control, whereas \texttt{is\_round}, \texttt{has\_corners}, and \texttt{large} produce aligned logit shifts $1.4$--$1.9\times$ larger than random directions. The same audit transfers to Fashion-MNIST superclasses, where the quantum classifier reaches $97.5\%\pm 0.1\%$ test accuracy and matching-class QTCAV scores remain $1.00$. Additive measurement noise of standard deviation $0.10$ reduces Fashion-MNIST accuracy to $84.3\%$ and footwear-probe accuracy to $0.933$, while the matching-class QTCAV score remains $1.00$. Code, figures, and this manuscript are available at \url{https://github.com/dev-Adhithiya/qcav}.
+\end{abstract}
+
+\begin{IEEEkeywords}
+quantum machine learning, parameterized quantum circuits, interpretability, concept activation vectors, causal probing, quantum neural networks.
+\end{IEEEkeywords}
+
+\section{Introduction}
+A quantum neural network that distinguishes circles from squares does not report which internal direction carried ``round'' or ``has corners.'' The trained object is a sequence of rotations and entangling gates. Its public interface is a vector of measurement statistics. That interface is enough to classify, and not enough to audit.
+
+The need for an audit grows as parameterized quantum circuits (PQCs) move from toy classifiers~\cite{schuld2020circuit} into reinforcement-learning policies~\cite{skolik2022quantum,jerbi2021parametrized} and hybrid pipelines~\cite{biamonte2017quantum,cerezo2021variational}. A decision that cannot be related to a human concept is difficult to trust, debug, or contest.
+
+Classical deep learning answered a similar question with Network Dissection~\cite{bau2017network} and TCAV~\cite{kim2018tcav}. TCAV learns a direction in activation space that separates concept-present examples from concept-absent ones, then measures how sensitive a class logit is to movement along that direction. Later work automated concept discovery~\cite{ghorbani2019ace}, built concepts into the architecture~\cite{koh2020cbm}, and turned the same directional test into saliency maps~\cite{desantis2026visualtcav}.
+
+Quantum interpretability has developed along a different axis. Q-LIME fits a local surrogate around one prediction~\cite{pira2024qlime}. Shapley methods attribute performance to gates~\cite{heese2025shapley}. VIOLET visualizes encoding, ansatz, and measurement views~\cite{ruan2024violet}. QGrad-CAM produces spatial saliency maps for hybrid CNN--VQC models~\cite{lin2024qgradcam}. Concept-driven QNNs redesign the architecture so that classification passes through a learned concept bottleneck~\cite{tian2024cdqnn}. A recent survey notes that concept-wise explanations remain underdeveloped for quantum models~\cite{gilfuster2024opportunities}. None of these methods takes a frozen trained circuit and asks whether a human concept is linearly readable from its measurement statistics, at a chosen depth, and whether that readable direction actually drives the decision.
+
+This paper makes that question operational. QCAV treats Pauli expectation values as the quantum analogue of an activation vector, learns a concept direction by linear probing, scores class sensitivity by a directional derivative, and tests the direction by intervening on the encoding so that the measurement vector moves along it. The probe is read-only: the trained weights never change.
+
+The contribution is threefold.
+\begin{enumerate}
+\item A post-hoc TCAV construction on the measurement space of a frozen PQC, including a depth-resolved variant that localizes when a concept becomes linearly readable.
+\item An encoding-level causal test with a random-direction effect-size control, which separates concepts the circuit merely stores from concepts the circuit uses.
+\item An empirical demonstration of a readability--causality gap: high probe accuracy does not imply that the classifier's decision depends on the concept.
+\end{enumerate}
+
+We do not claim a new quantum algorithm, a quantum advantage, or a performance gain over classical vision models. The remainder of the paper reviews related work, defines QCAV, and reports multi-seed experiments on a concept-labeled shapes task.
+
+\section{Related Work}
+\label{sec:related}
+
+\subsection{Concept-Based Interpretability}
+Network Dissection labels individual convolutional units by matching activations to densely annotated visual concepts~\cite{bau2017network}. TCAV replaces the single-unit assumption with a linear direction in activation space and aggregates directional derivatives into a class-level score~\cite{kim2018tcav}. ACE discovers concepts without a human-provided list~\cite{ghorbani2019ace}. Concept bottleneck models force the predictor to pass through named concepts~\cite{koh2020cbm}. Visual-TCAV produces spatial attributions from the same directional geometry~\cite{desantis2026visualtcav}. Concept-based analysis has also been extended to reinforcement-learning neurons~\cite{jiang2025compositional}. All of these constructions assume a real-valued classical activation vector.
+
+\subsection{Parameterized Quantum Circuits}
+A PQC encodes classical data, applies trainable unitaries, and reads out expectation values~\cite{schuld2020circuit,kandala2017hea}. Angle and amplitude encodings dominate the classification literature~\cite{larose2020encodings}. Gradients are obtained by the parameter-shift rule on hardware and by backpropagation on simulators~\cite{mitarai2018qcl,schuld2019evaluating}. The same circuit family is used as a policy or value approximator in quantum reinforcement learning~\cite{skolik2022quantum,jerbi2021parametrized,chen2025mario}.
+
+\subsection{Quantum Interpretability}
+Prediction-level methods dominate. Q-LIME generalizes local surrogate models and isolates a region of indecision caused by measurement randomness~\cite{pira2024qlime}. Shapley values attribute circuit behavior to gates~\cite{heese2025shapley}. VIOLET and QGrad-CAM provide visual or spatial explanations~\cite{ruan2024violet,lin2024qgradcam}. CD-QNN is the closest concept-level predecessor: it trains a concept generator and classifies from the resulting concept vector~\cite{tian2024cdqnn}. That design is ante-hoc. QCAV is post-hoc. It can be applied to a circuit that was trained with no concept labels at all. Table~\ref{tab:positioning} records the distinction.
+
+\begin{table}[t]
+\caption{Positioning of QCAV relative to existing interpretability work.}
+\label{tab:positioning}
+\centering
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{lccc}
+\toprule
+Method & Concept-based & Quantum-native & Audit type \\
+\midrule
+Network Dissection~\cite{bau2017network} & Yes & No & Post-hoc \\
+TCAV~\cite{kim2018tcav} & Yes & No & Post-hoc \\
+Concept-RL~\cite{jiang2025compositional} & Yes & No & Post-hoc \\
+CD-QNN~\cite{tian2024cdqnn} & Yes & Yes & Ante-hoc \\
+Q-LIME~\cite{pira2024qlime} & No & Yes & Local \\
+Shapley (quantum)~\cite{heese2025shapley} & No & Yes & Gate-level \\
+VIOLET~\cite{ruan2024violet} & No & Yes & Visual \\
+QGrad-CAM~\cite{lin2024qgradcam} & No & Yes & Spatial \\
+QCAV (this work) & Yes & Yes & Post-hoc \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\section{Background}
+\label{sec:background}
+
+\subsection{Parameterized Quantum Circuits}
+A PQC on $n$ qubits starts from $\lvert 0\rangle^{\otimes n}$. An encoding unitary $U_{\mathrm{enc}}(x)$ prepares $\lvert\psi(x)\rangle$. Variational layers $U(\theta)$ produce
+\begin{equation}
+\lvert\psi(x,\theta)\rangle = U(\theta)\, U_{\mathrm{enc}}(x)\, \lvert 0\rangle^{\otimes n}.
+\end{equation}
+Readout measures a chosen observable set,
+\begin{equation}
+e(x,\theta)=\bigl(\langle O_1\rangle,\ldots,\langle O_m\rangle\bigr)\in\mathbb{R}^m.
+\end{equation}
+The vector $e(x,\theta)$ is the object QCAV treats as an activation.
+
+\subsection{TCAV}
+Given concept-present examples $P$ and concept-absent examples $N$, TCAV trains a linear classifier on their activations. The unit normal pointing from $N$ toward $P$ is the concept activation vector $v_C$. The TCAV score of class $k$ is the fraction of class-$k$ inputs whose logit increases under an infinitesimal step along $v_C$~\cite{kim2018tcav}.
+
+\section{Method: QCAV}
+\label{sec:method}
+
+Fig.~\ref{fig:pipeline} shows the four stages of QCAV. The circuit remains frozen throughout.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{pipeline.png}
+\caption{QCAV pipeline. Concept sets are passed through a frozen circuit; a linear probe on the resulting measurement vectors yields a concept direction; sensitivity and intervention tests then ask whether that direction is used by the classifier.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Quantum Concept Space}
+We define the measurement vector at a chosen depth $d$ by
+\begin{equation}
+e^{(d)}(x)=\bigl(\langle O_1\rangle^{(d)}(x),\ldots,\langle O_m\rangle^{(d)}(x)\bigr).
+\end{equation}
+The default observable set is the $n$ single-qubit Pauli-$Z$ operators, matching the classifier readout. The computational-basis probability vector is rejected because it scales as $2^n$. Single-qubit reduced density matrices are retained as an ablation: a qubit's reduced state is determined by $(\langle X\rangle,\langle Y\rangle,\langle Z\rangle)$, so the density-matrix space is exactly the $3n$-dimensional Pauli-$XYZ$ space.
+
+A measurement vector is a statistical expectation, not a classical hidden unit. QCAV therefore interprets directions in measurement space, not ontological contents of individual qubits.
+
+\subsection{Learning Concept Directions}
+For a concept $C$, labeled sets $P_C$ and $N_C$ are passed through the frozen circuit. Logistic regression separates the standardized measurement vectors. After mapping the learned weight back to the original coordinates,
+\begin{equation}
+v_C=\frac{w_C}{\lVert w_C\rVert}.
+\end{equation}
+Held-out probe accuracy is the readability of $C$ at that depth. Depth-resolved QCAV repeats the probe after encoding and after every variational layer.
+
+\subsection{Concept Sensitivity}
+Let $h_k$ be the class-$k$ logit as a function of the readout vector $e(x)$. Sensitivity is the directional derivative
+\begin{equation}
+S_{C,k}(x)=\nabla_e h_k(x)\cdot v_C,
+\end{equation}
+and the quantum TCAV score is
+\begin{equation}
+\mathrm{QTCAV}_{C,k}=\frac{\lvert\{x\in X_k:S_{C,k}(x)>0\}\rvert}{\lvert X_k\rvert}.
+\end{equation}
+The classifier head used here is a small multilayer perceptron, so $S_{C,k}$ varies across inputs. A purely linear readout would make the score collapse to a single bit.
+
+\subsection{Causal Intervention and Effect Size}
+Linear readability is not causal use. Entanglement can make one qubit's expectation correlate with a concept because another qubit is doing the work. QCAV therefore searches for a nearby encoding $x'$ such that
+\begin{equation}
+e(x')\approx\mathrm{clip}\bigl(e(x)+\epsilon v_C,-1,1\bigr),
+\end{equation}
+with the trained circuit frozen. Two causal statistics are reported. The validation rate is the fraction of examples whose class-$k$ logit moves in the direction predicted by $S_{C,k}(x)$. The effect size is the mean aligned logit shift
+\begin{equation}
+\Delta_{C,k}=\mathbb{E}\bigl[\mathrm{sign}(S_{C,k}(x))\,\bigl(h_k(x')-h_k(x)\bigr)\bigr].
+\end{equation}
+A random unit vector is passed through the same intervention. A concept is treated as causally used only when its effect size exceeds that control.
+
+\section{Experimental Setup}
+\label{sec:setup}
+
+\subsection{Datasets}
+The first benchmark is a controlled shapes task. Each example is a $16\times 16$ grayscale image of a circle, square, or triangle, rendered filled or outline and large or small, with positional jitter and additive noise (Fig.~\ref{fig:samples}). The task is three-way shape classification. Five concepts are labeled independently of the training objective: \texttt{filled}, \texttt{large}, \texttt{has\_corners}, \texttt{is\_round}, and \texttt{outline}. The last two are class-defining sanity checks. \texttt{filled} and \texttt{large} are task-irrelevant attributes. Images are average-pooled to $4\times 4$, giving 16 features. Each seed uses 2400/600/600/800 train/validation/test/probe examples from disjoint generators.
+
+The second benchmark is Fashion-MNIST~\cite{xiao2017fashion}. Images are resized to $16\times 16$ and pooled to the same 16 features. Dress and bag are excluded. The remaining classes are grouped into three superclasses: tops (T-shirt, pullover, coat, shirt), trousers, and footwear (sandal, sneaker, ankle boot), as shown in Fig.~\ref{fig:fashion}. Superclass concepts test whether QCAV recovers the decision taxonomy. Finer concepts---\texttt{has\_long\_sleeve}, \texttt{is\_sandal}, \texttt{is\_ankle\_boot}, and \texttt{is\_shirt\_like}---test whether the measurement space also carries attributes that are not identical to the training label. Each seed uses 6000/1200/1500/1200 train/validation/test/probe examples, with train, validation, and probe drawn from disjoint Fashion-MNIST training indices.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{dataset_samples.png}
+\caption{Synthetic shapes. Rows are circles, squares, and triangles. Fill, outline, and size vary independently of class.}
+\label{fig:samples}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fashion_samples.png}
+\caption{Fashion-MNIST superclasses after resizing to $16\times 16$. Rows are tops, trousers, and footwear.}
+\label{fig:fashion}
+\end{figure}
+
+\subsection{Models}
+The quantum classifier is an 8-qubit PQC (Fig.~\ref{fig:circuit}). Dense angle encoding maps two pooled features onto each qubit~\cite{larose2020encodings}. Four hardware-efficient layers apply $R_Y R_Z R_Y$ rotations and a CNOT ring~\cite{kandala2017hea}. Pauli-$Z$ expectations feed a Linear(8,32)--ReLU--Linear(32,3) head. The model has 483 parameters and is trained on a GPU statevector simulator. Shapes models use Adam, learning rate $0.03$, for 35 epochs. Fashion-MNIST models use learning rate $0.02$ for 25 epochs. A CNN with 9571 parameters is trained on the same images as a classical baseline. The CNN is a stronger vision model, not a capacity-matched twin.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.92\textwidth]{circuit.png}
+\caption{Circuit layout of the 8-qubit classifier. Depth-resolved probes are taken after encoding and after each of the four variational layers.}
+\label{fig:circuit}
+\end{figure*}
+
+\subsection{Protocol}
+Experiments are repeated for seeds 42, 43, and 44. We report test accuracy with a bootstrap 95\% interval on seed 42; held-out probe accuracy; QTCAV scores; depth-resolved separability; causal validation rates at $\epsilon=0.25$; and aligned logit effect sizes against a random direction. On Fashion-MNIST we additionally apply additive Gaussian noise to the Pauli-$Z$ readout, with standard deviation $0.05$ and $0.10$, and recompute accuracy, probe accuracy, and QTCAV. QCAV never updates the trained weights.
+
+\section{Results}
+\label{sec:results}
+
+\subsection{Classification}
+Over three seeds the quantum classifier reaches $89.0\%\pm 1.4\%$ test accuracy (Table~\ref{tab:seeds}, Fig.~\ref{fig:train}). Seed 42, used for the detailed probes below, reaches $90.8\%$ with bootstrap interval $[88.3\%,93.2\%]$. Re-evaluating that frozen model after the full QCAV pipeline leaves accuracy unchanged. The CNN reaches $100\%$ on the same seed-42 test split.
+
+\begin{table}[t]
+\caption{Quantum classifier accuracy across seeds.}
+\label{tab:seeds}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Seed & Validation & Test \\
+\midrule
+42 & 0.898 & 0.908 \\
+43 & 0.903 & 0.887 \\
+44 & 0.875 & 0.875 \\
+Mean $\pm$ std & --- & $0.890\pm 0.014$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{training.png}
+\caption{Validation accuracy of the quantum classifier for three seeds.}
+\label{fig:train}
+\end{figure}
+
+\subsection{Readability}
+Table~\ref{tab:sep} reports seed-42 probe accuracy, and Table~\ref{tab:multi} reports multi-seed means. Fill and outline are highly readable from Pauli-$Z$ measurements. Shape concepts are weaker in the 8-dimensional $Z$ space and become substantially more readable when the probe receives all three Pauli axes (Fig.~\ref{fig:sep}). Across seeds, \texttt{is\_round} and \texttt{has\_corners} remain linearly accessible, with larger variance than the fill concepts.
+
+\begin{table}[t]
+\caption{Held-out concept-probe accuracy on seed 42.}
+\label{tab:sep}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Concept & Pauli-$Z$ & Pauli-$XYZ$ & CNN \\
+\midrule
+filled & 0.975 & 0.975 & 0.942 \\
+large & 0.850 & 0.925 & 1.000 \\
+has\_corners & 0.725 & 0.867 & 1.000 \\
+is\_round & 0.692 & 0.833 & 0.992 \\
+outline & 0.983 & 0.983 & 0.975 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\caption{Multi-seed Pauli-$Z$ probe accuracy and matching-class QTCAV.}
+\label{tab:multi}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Concept & Probe acc. & Matching class & QTCAV \\
+\midrule
+filled & $0.942\pm 0.027$ & triangle & $0.422\pm 0.301$ \\
+large & $0.869\pm 0.040$ & triangle & $0.978\pm 0.014$ \\
+has\_corners & $0.786\pm 0.048$ & triangle & $1.000\pm 0.000$ \\
+is\_round & $0.808\pm 0.083$ & circle & $1.000\pm 0.000$ \\
+outline & $0.956\pm 0.034$ & square & $0.435\pm 0.410$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{separability.png}
+\caption{Concept separability in Pauli-$Z$ space versus Pauli-$XYZ$ / single-qubit reduced-density-matrix space.}
+\label{fig:sep}
+\end{figure}
+
+\subsection{Depth-Resolved Readability}
+Fig.~\ref{fig:depth} applies the same probe after encoding and after each variational layer. Fill and outline are already almost perfectly readable immediately after encoding, dip in the middle of the circuit, and return at readout. Size follows a milder version of the same pattern. Shape concepts never become cleanly linear in Pauli-$Z$ space: \texttt{is\_round} falls to $0.55$ after the first variational layer and recovers only to $0.69$ at readout. Depth-resolved QCAV therefore shows that some concepts are inherited from the encoder, while others are only partly linearized by the trained ansatz.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{depth_separability.png}
+\caption{Held-out probe accuracy after encoding and after each variational layer.}
+\label{fig:depth}
+\end{figure}
+
+\subsection{Sensitivity}
+Table~\ref{tab:qtcav} and Fig.~\ref{fig:qtcav} report seed-42 QTCAV scores. The sanity checks pass: \texttt{is\_round} scores $1.00$ on circles and $0.00$ on triangles; \texttt{has\_corners} scores $1.00$ on triangles and $0.00$ on circles. These two matching-class scores remain $1.00$ on every seed. Size is used asymmetrically, with a stable triangle QTCAV of $0.978\pm 0.014$. Fill is unstable across seeds and is not a reliable driver of any class. Because \texttt{outline} is the complement of \texttt{filled}, its scores move in the opposite direction.
+
+\begin{table}[t]
+\caption{Seed-42 QTCAV scores on Pauli-$Z$ readout.}
+\label{tab:qtcav}
+\centering
+\begin{tabular}{lccc}
+\toprule
+Concept & Circle & Square & Triangle \\
+\midrule
+filled & 0.366 & 0.170 & 0.682 \\
+large & 0.097 & 0.015 & 0.962 \\
+has\_corners & 0.000 & 0.155 & 1.000 \\
+is\_round & 1.000 & 0.893 & 0.000 \\
+outline & 0.679 & 0.985 & 0.249 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{qtcav_heatmap.png}
+\caption{QTCAV scores of the quantum classifier.}
+\label{fig:qtcav}
+\end{figure}
+
+\subsection{Causal Use}
+Encoding interventions moved the measurement vector toward the target with mean cosine $0.70$--$0.84$. Sign agreement alone is not decisive, because a random direction can also produce above-chance agreement. The effect-size control is sharper (Fig.~\ref{fig:effect}). For \texttt{is\_round}, \texttt{has\_corners}, and \texttt{large}, the aligned logit shift along the QCAV direction is $2.55$, $2.36$, and $2.19$, against random-direction shifts of $1.77$, $1.37$, and $1.16$. For \texttt{filled} and \texttt{outline}, the concept direction does not beat the random control ($0.77$ versus $0.90$, and $0.72$ versus $0.95$).
+
+Fig.~\ref{fig:gap} plots readability against mean causal validation rate. The class-defining concepts sit in the high-causality region despite only moderate $Z$-space probe accuracy. Fill and outline sit in the high-readability, lower-causality region. A probe that stopped at linear accuracy would rank fill above roundness. The intervention ranking is the reverse.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{causal_effect.png}
+\caption{Aligned logit shift after intervention along the QCAV direction versus a random direction.}
+\label{fig:effect}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{readability_causality.png}
+\caption{Probe accuracy versus mean causal validation rate. High readability does not imply high causal use.}
+\label{fig:gap}
+\end{figure}
+
+\subsection{Fashion-MNIST Transfer}
+The same 8-qubit architecture, without retuning the ansatz, reaches $97.5\%\pm 0.1\%$ Fashion-MNIST test accuracy over three seeds (Table~\ref{tab:fashion}). The CNN reaches $99.1\%$ on seed 42. Superclass concepts are highly readable: multi-seed probe accuracy is $0.982\pm 0.008$ for \texttt{is\_top}, $0.957\pm 0.016$ for \texttt{is\_trouser}, and $0.982\pm 0.011$ for \texttt{is\_footwear}. Finer attributes are harder but still above chance: $0.789\pm 0.039$ for long sleeves, $0.878\pm 0.014$ for sandals, $0.904\pm 0.030$ for ankle boots, and $0.809\pm 0.025$ for shirt-like tops.
+
+Seed-42 QTCAV scores recover the decision taxonomy (Fig.~\ref{fig:fashionqtcav}). \texttt{is\_top} scores $1.00$ on tops and $0.00$ on footwear. \texttt{is\_trouser} scores $1.00$ on trousers and $0.00$ on tops. \texttt{is\_footwear} scores $1.00$ on footwear and $0.00$ on tops. Finer concepts follow the same class structure: long-sleeve and shirt-like concepts score $1.00$ on tops, while sandal and ankle-boot concepts score $1.00$ on footwear. QCAV therefore transfers from a controlled synthetic task to a standard vision benchmark without changing the probe.
+
+\begin{table}[t]
+\caption{Fashion-MNIST accuracy and multi-seed concept-probe accuracy.}
+\label{tab:fashion}
+\centering
+\begin{tabular}{lcc}
+\toprule
+Quantity & Mean & Std \\
+\midrule
+QNN test accuracy & 0.975 & 0.001 \\
+CNN test accuracy, seed 42 & 0.991 & --- \\
+Probe: is\_top & 0.982 & 0.008 \\
+Probe: is\_trouser & 0.957 & 0.016 \\
+Probe: is\_footwear & 0.982 & 0.011 \\
+Probe: has\_long\_sleeve & 0.789 & 0.039 \\
+Probe: is\_sandal & 0.878 & 0.014 \\
+Probe: is\_ankle\_boot & 0.904 & 0.030 \\
+Probe: is\_shirt\_like & 0.809 & 0.025 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{fashion_qtcav.png}
+\caption{Fashion-MNIST QTCAV scores on the seed-42 quantum classifier.}
+\label{fig:fashionqtcav}
+\end{figure}
+
+\subsection{Measurement Noise}
+Global multiplicative shrinkage of the readout, a simple depolarizing-style model, left Fashion-MNIST accuracy and QCAV scores essentially unchanged up to $p=0.20$. That perturbation is largely absorbed by the linear probe's feature standardization and is therefore a weak test. Additive measurement noise is more informative (Fig.~\ref{fig:shot}). At standard deviation $0.05$, accuracy falls from $0.976$ to $0.944$ while the footwear probe and QTCAV score remain $0.993$ and $1.00$. At standard deviation $0.10$, accuracy falls to $0.843$ and the footwear probe falls to $0.933$, but the matching-class QTCAV score remains $1.00$. Classification is more fragile than the concept audit: the circuit can lose accuracy before the footwear direction stops pointing at the footwear class.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{shot_noise.png}
+\caption{Fashion-MNIST accuracy, footwear-probe accuracy, and matching-class QTCAV under additive measurement noise.}
+\label{fig:shot}
+\end{figure}
+
+\subsection{Classical Baseline and Concept Mass}
+Classical TCAV on the CNN recovers the same sanity-check pattern and assigns \texttt{filled} a score of $0.00$ for every class (Fig.~\ref{fig:cnn}). The classical model, which solves the task perfectly, does not use fill. The quantum model stores fill in a readable direction and still does not use it as a stable decision axis.
+
+The learned Pauli-$Z$ directions are distributed across wires (Fig.~\ref{fig:mass}). Fill concentrates on qubits 1 and 5; size concentrates on qubits 2 and 3; shape concepts spread across several qubits. A single-qubit dissection would miss this structure.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{classical_tcav_heatmap.png}
+\caption{Classical TCAV scores on the CNN penultimate layer.}
+\label{fig:cnn}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{qubit_mass.png}
+\caption{Absolute QCAV mass of each concept on each measured qubit.}
+\label{fig:mass}
+\end{figure}
+
+\section{Discussion}
+\label{sec:discussion}
+QCAV does not claim that a qubit contains a concept in the way a CNN filter can be said to detect a texture. Superposition and entanglement make that reading unavailable. The method claims something narrower and testable: a direction in measurement space is readable, depth-localizable, and, for some concepts, causally coupled to the class logit.
+
+The readability--causality gap is the result a practitioner should take from these experiments. Fill is stored. Roundness is used. Those are different facts, and only the intervention tells them apart. Depth-resolved probing adds a second distinction: some stored concepts are already present after encoding, so a readout probe can mistake an encoding artifact for a representation the variational layers constructed.
+
+The Fashion-MNIST results show that the audit is not an artifact of the synthetic generator. Superclass concepts are readable above $0.95$, matching-class QTCAV scores are $1.00$, and the same scores survive moderate additive measurement noise after accuracy has already dropped. The remaining limits are real. The study still uses a classical simulator rather than a quantum processor, the circuits remain 8-qubit models on $16\times 16$ inputs, and the Pauli-$Z$ space is low-dimensional enough that random directions can be competitive. Hardware execution, higher-resolution encodings, and higher-dimensional readouts are the necessary next tests. Even with those limits, the combination of post-hoc probing, depth localization, a second dataset, noise checks, and effect-size-controlled intervention is enough to audit a frozen quantum classifier in a way that prediction-level explainers and ante-hoc concept bottlenecks do not.
+
+\section{Conclusion}
+QCAV adapts TCAV to the measurement space of a frozen parameterized quantum circuit and extends it with depth-resolved probes and a causal effect-size test. On a three-seed shapes benchmark, class-defining concepts are recovered with QTCAV scores of $1.00$ on the matching class, while the highly readable concept \texttt{filled} fails to beat a random-direction intervention. The same probe transfers to Fashion-MNIST, where superclass concepts remain readable above $0.95$ and matching-class QTCAV scores remain $1.00$ under moderate measurement noise. Linear readability is not concept use. A quantum classifier can be opened, probed, and tested without being redesigned. Code and reproduction scripts are available at \url{https://github.com/dev-Adhithiya/qcav}.
+
+\appendix
+\section{Notation}
+\begin{table}[h]
+\caption{Symbols used in the paper.}
+\centering
+\begin{tabular}{ll}
+\toprule
+Symbol & Meaning \\
+\midrule
+$n$ & Number of qubits \\
+$e^{(d)}(x)$ & Measurement vector at depth $d$ \\
+$v_C$ & Unit QCAV direction \\
+$h_k$ & Logit of class $k$ \\
+$S_{C,k}(x)$ & Directional sensitivity \\
+$\mathrm{QTCAV}_{C,k}$ & Fraction of class-$k$ examples with $S_{C,k}>0$ \\
+$\Delta_{C,k}$ & Aligned logit effect size \\
+$\epsilon$ & Intervention step \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Implementation}
+Seeds are 42, 43, and 44. Probes use a 70/30 held-out split. Interventions run 40 Adam steps on 96 test examples. Bootstrap intervals use 1000 resamples. The simulator is a batched PyTorch statevector implementation executed on GPU. Source code, result files, and figure scripts are released at \url{https://github.com/dev-Adhithiya/qcav}.
+
+\begin{thebibliography}{00}
+
+\bibitem{bau2017network}
+D.~Bau, B.~Zhou, A.~Khosla, A.~Oliva, and A.~Torralba, ``Network dissection: Quantifying interpretability of deep visual representations,'' in \emph{Proc. IEEE Conf. Comput. Vis. Pattern Recognit. (CVPR)}, 2017, pp.~6541--6549.
+
+\bibitem{kim2018tcav}
+B.~Kim, M.~Wattenberg, J.~Gilmer, C.~Cai, J.~Wexler, F.~Viegas, and R.~Sayres, ``Interpretability beyond feature attribution: Quantitative testing with concept activation vectors (TCAV),'' in \emph{Proc. Int. Conf. Mach. Learn. (ICML)}, 2018, pp.~2668--2677.
+
+\bibitem{schuld2020circuit}
+M.~Schuld, A.~Bocharov, K.~M.~Svore, and N.~Wiebe, ``Circuit-centric quantum classifiers,'' \emph{Phys. Rev. A}, vol.~101, no.~3, p.~032308, 2020.
+
+\bibitem{skolik2022quantum}
+A.~Skolik, S.~Jerbi, and V.~Dunjko, ``Quantum agents in the Gym: A variational quantum algorithm for deep Q-learning,'' \emph{Quantum}, vol.~6, p.~720, 2022.
+
+\bibitem{jerbi2021parametrized}
+S.~Jerbi, C.~Gyurik, S.~Marshall, H.~Briegel, and V.~Dunjko, ``Parametrized quantum policies for reinforcement learning,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2021.
+
+\bibitem{biamonte2017quantum}
+J.~Biamonte, P.~Wittek, N.~Pancotti, P.~Rebentrost, N.~Wiebe, and S.~Lloyd, ``Quantum machine learning,'' \emph{Nature}, vol.~549, pp.~195--202, 2017.
+
+\bibitem{cerezo2021variational}
+M.~Cerezo \emph{et al.}, ``Variational quantum algorithms,'' \emph{Nat. Rev. Phys.}, vol.~3, pp.~625--644, 2021.
+
+\bibitem{pira2024qlime}
+L.~Pira and C.~Ferrie, ``On the interpretability of quantum neural networks,'' \emph{Quantum Mach. Intell.}, vol.~6, art.~52, 2024.
+
+\bibitem{heese2025shapley}
+R.~Heese, T.~Gerlach, S.~M\"ucke, S.~M\"uller, M.~Jakobs, and N.~Piatkowski, ``Explaining quantum circuits with Shapley values: Towards explainable quantum machine learning,'' \emph{Quantum Mach. Intell.}, vol.~7, 2025.
+
+\bibitem{ruan2024violet}
+S.~Ruan, Z.~Liang, Q.~Guan, P.~Griffin, X.~Wen, Y.~Lin, and Y.~Wang, ``VIOLET: Visual analytics for explainable quantum neural networks,'' \emph{IEEE Trans. Vis. Comput. Graphics}, vol.~30, no.~6, pp.~2862--2874, 2024.
+
+\bibitem{ghorbani2019ace}
+A.~Ghorbani, J.~Wexler, J.~Zou, and B.~Kim, ``Towards automatic concept-based explanations,'' in \emph{Adv. Neural Inf. Process. Syst. (NeurIPS)}, 2019.
+
+\bibitem{koh2020cbm}
+P.~W.~Koh \emph{et al.}, ``Concept bottleneck models,'' in \emph{Proc. Int. Conf. Mach. Learn. (ICML)}, 2020, pp.~5338--5348.
+
+\bibitem{desantis2026visualtcav}
+A.~De~Santis, R.~Campi, M.~Bianchi, and M.~Brambilla, ``Visual-TCAV: Concept-based attribution and saliency maps for post-hoc explainability in image classification,'' \emph{Trans. Mach. Learn. Res.}, 2026.
+
+\bibitem{jiang2025compositional}
+Z.~Jiang, H.~Huang, and X.~Zuo, ``Compositional concept-based neuron-level interpretability for deep reinforcement learning,'' \emph{arXiv:2502.00684}, 2025.
+
+\bibitem{larose2020encodings}
+R.~LaRose and B.~Coyle, ``Robust data encodings for quantum classifiers,'' \emph{Phys. Rev. A}, vol.~102, no.~3, p.~032420, 2020.
+
+\bibitem{mitarai2018qcl}
+K.~Mitarai, M.~Negoro, M.~Kitagawa, and K.~Fujii, ``Quantum circuit learning,'' \emph{Phys. Rev. A}, vol.~98, no.~3, p.~032309, 2018.
+
+\bibitem{schuld2019evaluating}
+M.~Schuld, V.~Bergholm, C.~Gogolin, J.~Izaac, and N.~Killoran, ``Evaluating analytic gradients on quantum hardware,'' \emph{Phys. Rev. A}, vol.~99, no.~3, p.~032331, 2019.
+
+\bibitem{chen2025mario}
+J.~J.~Park, H.-H.~Tseng, S.~Yoo, S.~Y.-C.~Chen, and J.~Cha, ``It's-A-Me, Quantum Mario: Scalable quantum reinforcement learning with multi-chip ensembles,'' in \emph{Proc. IEEE Int. Conf. Quantum Artif. Intell. (QAI)}, 2025, pp.~366--372.
+
+\bibitem{tian2024cdqnn}
+J.~Tian and W.~Yang, ``Mapping data to concepts: Enhancing quantum neural network transparency with concept-driven quantum neural networks,'' \emph{Entropy}, vol.~26, no.~11, p.~902, 2024.
+
+\bibitem{lin2024qgradcam}
+H.-Y.~Lin, H.-H.~Tseng, S.~Y.-C.~Chen, and S.~Yoo, ``Quantum gradient class activation map for model interpretability,'' in \emph{Proc. IEEE Workshop Signal Process. Syst. (SiPS)}, 2024, pp.~165--170.
+
+\bibitem{gilfuster2024opportunities}
+E.~Gil-Fuster, J.~R.~Naujoks, G.~Montavon, T.~Wiegand, W.~Samek, and J.~Eisert, ``Opportunities and limitations of explaining quantum machine learning,'' \emph{arXiv:2412.14753}, 2024.
+
+\bibitem{kandala2017hea}
+A.~Kandala \emph{et al.}, ``Hardware-efficient variational quantum eigensolver for small molecules and quantum magnets,'' \emph{Nature}, vol.~549, pp.~242--246, 2017.
+
+\bibitem{xiao2017fashion}
+H.~Xiao, K.~Rasul, and R.~Vollgraf, ``Fashion-MNIST: A novel image dataset for benchmarking machine learning algorithms,'' \emph{arXiv:1708.07747}, 2017.
+
+\end{thebibliography}
+
+\end{document}

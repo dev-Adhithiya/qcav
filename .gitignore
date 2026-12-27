@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+data/
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.synctex.gz
+*.pt
+.DS_Store
+.env
+.env.*
